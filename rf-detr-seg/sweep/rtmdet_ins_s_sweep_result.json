@@ -1,0 +1,54 @@
+{
+ "name": "4.2_rtmdet_ins_s",
+ "curve": [
+  {
+   "train_min": 15.948112409867463,
+   "wall_min": 22.508391614700667,
+   "steps": 406,
+   "images": 6496,
+   "val_s": 393.61673642898677,
+   "coco/bbox_mAP": 0.04,
+   "coco/bbox_mAP_50": 0.072,
+   "coco/bbox_mAP_75": 0.039,
+   "coco/bbox_mAP_s": 0.037,
+   "coco/bbox_mAP_m": 0.094,
+   "coco/bbox_mAP_l": 0.009,
+   "coco/segm_mAP": 0.046,
+   "coco/segm_mAP_50": 0.072,
+   "coco/segm_mAP_75": 0.05,
+   "coco/segm_mAP_s": 0.019,
+   "coco/segm_mAP_m": 0.074,
+   "coco/segm_mAP_l": 0.112
+  },
+  {
+   "train_min": 32.61777006043315,
+   "wall_min": 45.71104668006689,
+   "steps": 812,
+   "images": 12992,
+   "val_s": 391.97985959105426,
+   "coco/bbox_mAP": 0.136,
+   "coco/bbox_mAP_50": 0.218,
+   "coco/bbox_mAP_75": 0.142,
+   "coco/bbox_mAP_s": 0.084,
+   "coco/bbox_mAP_m": 0.289,
+   "coco/bbox_mAP_l": 0.074,
+   "coco/segm_mAP": 0.155,
+   "coco/segm_mAP_50": 0.229,
+   "coco/segm_mAP_75": 0.176,
+   "coco/segm_mAP_s": 0.051,
+   "coco/segm_mAP_m": 0.251,
+   "coco/segm_mAP_l": 0.444
+  }
+ ],
+ "train": {
+  "train_min": 32.617839348582976,
+  "val_min_total": 13.093276600334017,
+  "microbatches": 812,
+  "images": 12992,
+  "it_per_s": 0.414905879837846,
+  "img_per_s": 6.638494077405536,
+  "max_allocated_gb": 1.6491823196411133,
+  "max_reserved_gb": 79.6875,
+  "min_MemAvailable_gb": 6.482601165771484
+ }
+}

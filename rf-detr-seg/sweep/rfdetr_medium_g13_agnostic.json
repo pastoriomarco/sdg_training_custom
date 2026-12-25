@@ -1,0 +1,182 @@
+{
+ "model": "checkpoint /work/runs/markers_crops_medium_720/checkpoint_best_total.pth (medium, cuda, resolution 720)",
+ "annotations": "/data/markers_piles_v1/coco/coco_annotations_neytvzir.json",
+ "images": 100,
+ "score_threshold": 0.01,
+ "max_dets": 100,
+ "pil_resize": false,
+ "tile_iou": 0.5,
+ "tile_join_cut": false,
+ "label_to_category": {
+  "yellow_capped": 1,
+  "yellow_uncapped": 2,
+  "orange_capped": 3,
+  "orange_uncapped": 4,
+  "red_capped": 5,
+  "red_uncapped": 6,
+  "pink_capped": 7,
+  "pink_uncapped": 8,
+  "light_blue_capped": 9,
+  "light_blue_uncapped": 10,
+  "blue_capped": 11,
+  "blue_uncapped": 12,
+  "violet_capped": 13,
+  "violet_uncapped": 14,
+  "light_green_capped": 15,
+  "light_green_uncapped": 16,
+  "dark_green_capped": 17,
+  "dark_green_uncapped": 18,
+  "brown_capped": 19,
+  "brown_uncapped": 20,
+  "grey_capped": 21,
+  "grey_uncapped": 22,
+  "black_capped": 23,
+  "black_uncapped": 24,
+  "cap": 25
+ },
+ "modes": {
+  "stretch": {
+   "timing_ms": {
+    "preprocess": 38.26021424611099,
+    "inference": 59.90428984048776,
+    "decode": 592.5660539645469
+   },
+   "segm": {
+    "stats": {
+     "AP": 0.9008031897848852,
+     "AP50": 0.9864166654801263,
+     "AP75": 0.9836822632749067,
+     "AP_small": 0.4514251221347424,
+     "AP_medium": 0.8790393470819885,
+     "AP_large": 0.9537866402696021,
+     "AR1": 0.03556208670095518,
+     "AR10": 0.3523144746509919,
+     "AR100": 0.9323291697281411,
+     "AR_small": 0.638235294117647,
+     "AR_medium": 0.9168348045397225,
+     "AR_large": 0.974063670411985
+    },
+    "per_class": {
+     "object": {
+      "AP": 0.9008031897848852,
+      "AP50": 0.9864166654801263,
+      "recall50": 0.9966936076414401
+     }
+    },
+    "recall50": 0.9966936076414401,
+    "at_deploy_threshold": {
+     "threshold": 0.5,
+     "recall": 0.9485672299779574,
+     "precision": 0.9854961832061069,
+     "tp": 2582,
+     "gt": 2722,
+     "detections": 2620
+    }
+   },
+   "bbox": {
+    "stats": {
+     "AP": 0.9409977566074278,
+     "AP50": 0.9859094259583859,
+     "AP75": 0.9725208462802386,
+     "AP_small": 0.49678146091350045,
+     "AP_medium": 0.9481461089246349,
+     "AP_large": 0.964021278195032,
+     "AR1": 0.036737692872887584,
+     "AR10": 0.3651726671565026,
+     "AR100": 0.9596252755326965,
+     "AR_small": 0.6352941176470588,
+     "AR_medium": 0.9586380832282471,
+     "AR_large": 0.9817415730337078
+    },
+    "per_class": {
+     "object": {
+      "AP": 0.9409977566074278,
+      "AP50": 0.9859094259583859,
+      "recall50": 0.9966936076414401
+     }
+    },
+    "recall50": 0.9966936076414401,
+    "at_deploy_threshold": {
+     "threshold": 0.5,
+     "recall": 0.9470977222630419,
+     "precision": 0.983969465648855,
+     "tp": 2578,
+     "gt": 2722,
+     "detections": 2620
+    }
+   }
+  },
+  "tiles_join": {
+   "timing_ms": {
+    "preprocess": 13.501254240400158,
+    "inference": 109.24672113207635,
+    "decode": 635.5699752049986
+   },
+   "segm": {
+    "stats": {
+     "AP": 0.9335083562813419,
+     "AP50": 0.9792789139245095,
+     "AP75": 0.9692380453083266,
+     "AP_small": 0.353432124478788,
+     "AP_medium": 0.9210726660641076,
+     "AP_large": 0.9712514955619385,
+     "AR1": 0.03633357825128582,
+     "AR10": 0.3621601763409258,
+     "AR100": 0.9612049963262308,
+     "AR_small": 0.6955882352941176,
+     "AR_medium": 0.9587011349306429,
+     "AR_large": 0.9818352059925093
+    },
+    "per_class": {
+     "object": {
+      "AP": 0.9335083562813419,
+      "AP50": 0.9792789139245095,
+      "recall50": 0.9937545922116091
+     }
+    },
+    "recall50": 0.9937545922116091,
+    "at_deploy_threshold": {
+     "threshold": 0.5,
+     "recall": 0.9515062454077884,
+     "precision": 0.9356936416184971,
+     "tp": 2590,
+     "gt": 2722,
+     "detections": 2768
+    }
+   },
+   "bbox": {
+    "stats": {
+     "AP": 0.9389288464966343,
+     "AP50": 0.9743433712849519,
+     "AP75": 0.9547604231510575,
+     "AP_small": 0.4614003946648325,
+     "AP_medium": 0.9540688889301175,
+     "AP_large": 0.951804195911104,
+     "AR1": 0.036480529022777375,
+     "AR10": 0.3651359294636297,
+     "AR100": 0.9632623071271125,
+     "AR_small": 0.711764705882353,
+     "AR_medium": 0.967906683480454,
+     "AR_large": 0.9726591760299627
+    },
+    "per_class": {
+     "object": {
+      "AP": 0.9389288464966343,
+      "AP50": 0.9743433712849519,
+      "recall50": 0.9900808229243203
+     }
+    },
+    "recall50": 0.9900808229243203,
+    "at_deploy_threshold": {
+     "threshold": 0.5,
+     "recall": 0.9463629684055841,
+     "precision": 0.930635838150289,
+     "tp": 2576,
+     "gt": 2722,
+     "detections": 2768
+    }
+   }
+  }
+ },
+ "class_agnostic": true
+}

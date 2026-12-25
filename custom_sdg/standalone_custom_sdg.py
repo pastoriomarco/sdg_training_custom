@@ -307,6 +307,84 @@ parser.add_argument(
         "Only existing assets are used.")
 )
 
+parser.add_argument(
+    "--instances_per_asset",
+    type=int,
+    default=25,
+    help="Copies of each asset placed in the scene.",
+)
+parser.add_argument(
+    "--keep_asset_materials",
+    type=_str_to_bool,
+    default=False,
+    help="Keep each asset's own materials instead of binding random materials (needed when colour is the class).",
+)
+parser.add_argument(
+    "--white_lights",
+    type=_str_to_bool,
+    default=False,
+    help="Randomise light colour only between warm and cool white (needed when colour is the class).",
+)
+parser.add_argument(
+    "--ground_truth_dir",
+    type=str,
+    default="",
+    help="If set, also write metric depth, camera parameters and per-instance 3D poses (BasicWriter) for a test set.",
+)
+
+def _float_list(n_min: int, n_max: int, label: str):
+    def parse(value: str):
+        parts = [p for p in value.replace(" ", "").replace(":", ",").replace("x", ",").split(",") if p]
+        try:
+            nums = [float(p) for p in parts]
+        except ValueError:
+            raise argparse.ArgumentTypeError(f"--{label} expects numbers, got: '{value}'")
+        if not n_min <= len(nums) <= n_max:
+            raise argparse.ArgumentTypeError(f"--{label} expects {n_min}..{n_max} numbers, got: '{value}'")
+        return nums
+    return parse
+
+
+# Bin-pile mode (see bin_pile.py): objects dropped into a bin and settled with PhysX, viewed from above.
+parser.add_argument(
+    "--bin_piles",
+    type=_str_to_bool,
+    default=False,
+    help="Physics bin piles instead of floating objects: drop objects into a bin, settle, render --pile_views views "
+         "per pile. --num_frames counts views (piles = ceil(num_frames / pile_views)).",
+)
+parser.add_argument("--bin_size", type=_float_list(3, 3, "bin_size"), default=[0.40, 0.30, 0.15],
+                    help="Bin inner size x,y,z in metres (default 0.40,0.30,0.15).")
+parser.add_argument("--pile_objects", type=int, default=30,
+                    help="Objects per pile, each sampled uniformly across the assets (default 30).")
+parser.add_argument("--pile_views", type=int, default=4, help="Camera views rendered per settled pile (default 4).")
+parser.add_argument("--pile_drop_height", type=float, default=0.10,
+                    help="Height of the drop zone's lowest point above the bin rim, metres (default 0.10).")
+parser.add_argument("--pile_settle_time", type=float, default=4.0,
+                    help="Max simulated seconds per settle phase (after the drop, and after removing the drop fence).")
+parser.add_argument("--pile_settle_lin_vel", type=float, default=0.005,
+                    help="Settled when every object moves slower than this (m/s) ...")
+parser.add_argument("--pile_settle_ang_vel", type=float, default=0.5,
+                    help="... and rotates slower than this (rad/s).")
+parser.add_argument("--pile_physics_hz", type=float, default=120.0, help="PhysX steps per simulated second.")
+parser.add_argument("--pile_collision_approx", type=str, default="convexDecomposition",
+                    choices=["convexDecomposition", "convexHull"],
+                    help="Collider approximation of the object meshes (default convexDecomposition).")
+parser.add_argument("--pile_density", type=float, default=360.0,
+                    help="Object density kg/m^3 (default 360: about 10 g for a 157 mm x 15 mm marker, 2-3 g for a cap).")
+parser.add_argument("--pile_friction", type=float, default=0.5, help="Static friction (dynamic = 0.8x) of objects and bin.")
+parser.add_argument("--pile_light_intensity", type=_float_list(2, 2, "pile_light_intensity"), default=[1e4, 6e4],
+                    help="Intensity range of the sphere light above the bin (default 1e4,6e4).")
+parser.add_argument("--pile_pool_per_asset", type=int, default=0,
+                    help="Copies of each asset in the object pool piles are drawn from (0 = auto: "
+                         "max(2, ceil(2 * pile_objects / assets))). Scale and visual material are fixed per copy.")
+parser.add_argument("--pile_cam_height", type=_float_list(2, 2, "pile_cam_height"), default=[0.35, 0.8],
+                    help="Camera height range above the bin floor, metres (default 0.35,0.8).")
+parser.add_argument("--pile_cam_max_tilt", type=float, default=25.0,
+                    help="Max camera tilt from straight down, degrees (default 25).")
+parser.add_argument("--pile_focal_length", type=float, default=24.0,
+                    help="Pile camera focal length in mm (horizontal aperture 20.955 mm; default 24).")
+
 args, _ = parser.parse_known_args()
 
 
@@ -497,7 +575,10 @@ from omni.isaac.core.utils.nucleus import get_assets_root_path
 from omni.isaac.core.utils.stage import get_current_stage, open_stage
 from pxr import Semantics, Usd, UsdGeom, Sdf, UsdShade, Gf
 import omni.replicator.core as rep
+from omni.replicator.core import AnnotatorRegistry
+from omni.replicator.core.scripts.writers_default import CocoWriter
 from omni.isaac.core.utils.semantics import get_semantics  # noqa
+import numpy as np
 
 # Replicator settings
 rep.settings.carb_settings("/omni/replicator/RTSubframes", 4)
@@ -906,7 +987,7 @@ def add_custom_objects():
     rep_obj_list = []
     for p, cls in zip(asset_paths, ASSET_CLASSES):
         rep_obj_list.append(
-            rep.create.from_usd(p, semantics=[("class", cls)], count=25)
+            rep.create.from_usd(p, semantics=[("class", cls)], count=args.instances_per_asset)
         )
     rep_custom_group = rep.create.group(rep_obj_list)
 
@@ -956,6 +1037,63 @@ def run_orchestrator():
         simulation_app.update()
     rep.BackendDispatch.wait_until_done()
     rep.orchestrator.stop()
+    # stop() only requests the stop; wait_until_complete() reaches STOPPED, which runs
+    # Writer.on_final_frame() (final COCO JSON dump) and flushes the backend. Without it,
+    # frames after the last periodic dump (every 25 frames) are missing from the JSON.
+    rep.orchestrator.wait_until_complete()
+
+
+class CocoMaskWriter(CocoWriter):
+    """CocoWriter that also fills each annotation's `segmentation` with the instance mask.
+
+    The stock CocoWriter (omni.replicator.core 1.12.x, writers_default/coco.py) always writes
+    `"segmentation": []`. Here each bounding box is matched by prim path to its instance in the
+    `instance_segmentation_fast` annotator; the mask is stored as uncompressed COCO RLE
+    (column-major run lengths, starting with background), which is exact for thin/1-px parts.
+    """
+
+    def __init__(self, output_dir, **kwargs):
+        super().__init__(output_dir, **kwargs)
+        self.annotators.append(
+            AnnotatorRegistry.get_annotator(
+                "instance_segmentation_fast", init_params={"semanticTypes": self.semantic_types}
+            )
+        )
+
+    def write(self, data: dict):
+        # CocoWriter.write() visits the render products in this same order.
+        self._instance_data = iter([rp["instance_segmentation_fast"] for rp in data["renderProducts"].values()])
+        super().write(data)
+
+    def _write_annotation_segments(self, annotator_dict, image_id):
+        first_new = len(self.coco_annotation_dict["annotations"])
+        super()._write_annotation_segments(annotator_dict, image_id)
+        inst = next(self._instance_data)
+        path_to_id = {str(path): int(i) for i, path in inst["idToLabels"].items()}
+        new_entries = self.coco_annotation_dict["annotations"][first_new:]
+        for entry, prim_path in zip(new_entries, annotator_dict["primPaths"]):
+            # The stock writer uses an inclusive x_max/y_max but stores w = x_max - x_min;
+            # COCO width/height count pixels, so add 1 (a 1-px object would otherwise be 0 wide).
+            entry["bbox"][2] += 1
+            entry["bbox"][3] += 1
+            entry["area"] = float(entry["bbox"][2] * entry["bbox"][3])
+            inst_id = path_to_id.get(str(prim_path))
+            if inst_id is not None:
+                mask = inst["data"] == inst_id
+                entry["segmentation"] = _mask_to_coco_rle(mask)
+                entry["area"] = float(mask.sum())  # COCO: area of the mask, not of the box
+
+
+def _mask_to_coco_rle(mask):
+    flat = mask.ravel(order="F").astype(np.uint8)
+    change = np.flatnonzero(flat[1:] != flat[:-1]) + 1
+    counts = np.diff(np.concatenate(([0], change, [flat.size]))).tolist()
+    if flat[0]:
+        counts = [0] + counts
+    return {"size": [int(mask.shape[0]), int(mask.shape[1])], "counts": counts}
+
+
+rep.WriterRegistry.register(CocoMaskWriter)
 
 
 # ---------- material helpers ----------
@@ -1140,6 +1278,153 @@ def assign_random_materials_to_targets(material_paths):
     carb.log_info(f"[SDG] Assigned {len(material_paths)} materials randomly to {len(targets)} targets.")
 
 
+def randomize_environment(textures):
+    """Lights and floor/wall materials; call inside a Replicator trigger block."""
+    # Lighting randomization
+    with rep.get.prims(path_pattern="RectLight"):
+        if args.white_lights:  # near-white, warm to cool: object colour stays the class cue
+            rep.modify.attribute("color", rep.distribution.uniform((0.85, 0.85, 0.85), (1.0, 1.0, 1.0)))
+        else:
+            rep.modify.attribute("color", rep.distribution.uniform((0, 0, 0), (1, 1, 1)))
+        rep.modify.attribute("intensity", rep.distribution.normal(300_000.0, 700_000.0))
+        rep.modify.visibility(rep.distribution.choice([True, False, False, False, False, False, False]))
+
+    # Floor & wall materials (OmniPBR)
+    random_mat_floor = rep.create.material_omnipbr(
+        diffuse_texture=rep.distribution.choice(textures),
+        roughness=rep.distribution.uniform(0, 1),
+        metallic=rep.distribution.choice([0, 1]),
+        emissive_texture=rep.distribution.choice(textures),
+        emissive_intensity=rep.distribution.uniform(0, 1000),
+    )
+    with rep.get.prims(path_pattern="SM_Floor"):
+        rep.randomizer.materials(random_mat_floor)
+
+    random_mat_wall = rep.create.material_omnipbr(
+        diffuse_texture=rep.distribution.choice(textures),
+        roughness=rep.distribution.uniform(0, 1),
+        metallic=rep.distribution.choice([0, 1]),
+        emissive_texture=rep.distribution.choice(textures),
+        emissive_intensity=rep.distribution.uniform(0, 1000),
+    )
+    with rep.get.prims(path_pattern="SM_Wall"):
+        rep.randomizer.materials(random_mat_wall)
+
+
+def attach_writers(render_product):
+    """COCO (+ optional pose ground truth) writers on the render product."""
+    # Writer (COCO for YOLOv8)
+    writer = rep.WriterRegistry.get("CocoMaskWriter")
+    output_directory = args.data_dir
+    print("Outputting data to ", output_directory)
+
+    # COCO categories: build from unique classes with stable ids 1..N
+    coco_categories = {
+        cls: {"id": i + 1, "name": cls, "color": [255, 0, 0]}
+        for i, cls in enumerate(UNIQUE_CLASSES)
+    }
+
+    # CocoWriter's keyword is `coco_categories`; unknown kwargs (the former `categories=`,
+    # `write_rgb=`, `write_instance=`, ...) are swallowed by **kwargs and silently ignored.
+    writer.initialize(
+        output_dir=output_directory,
+        coco_categories=coco_categories,
+    )
+
+    writer.attach(render_product)
+
+    # Optional pose ground truth for the perception test set (P0.3): the same frames as the COCO writer, with
+    # metric depth, camera intrinsics/extrinsics and each instance's 3D box with its local-to-world transform.
+    if args.ground_truth_dir:
+        gt_writer = rep.WriterRegistry.get("BasicWriter")
+        gt_writer.initialize(
+            output_dir=args.ground_truth_dir,
+            rgb=True,
+            distance_to_image_plane=True,
+            camera_params=True,
+            bounding_box_3d=True,
+            instance_segmentation=True,
+            colorize_instance_segmentation=False,
+        )
+        gt_writer.attach(render_product)
+        print("Outputting pose ground truth to ", args.ground_truth_dir)
+
+
+def run_bin_piles(stage, textures, material_prim_paths):
+    """--bin_piles: per pile, randomize lights/materials/bin colour, drop and settle objects, render several views."""
+    import math
+    import time
+    import bin_pile
+
+    def sample_scale():
+        if OBJ_SCALE_MODE == "scalar":
+            s = random.uniform(OBJ_SCALE_MIN, OBJ_SCALE_MAX)
+            return (s, s, s)
+        return tuple(random.uniform(a, b) for a, b in zip(OBJ_SCALE_MIN, OBJ_SCALE_MAX))
+
+    def bind_visual_material(prim):
+        if args.keep_asset_materials or not material_prim_paths:
+            return
+        mat = UsdShade.Material.Get(stage, Sdf.Path(random.choice(material_prim_paths)))
+        UsdShade.MaterialBindingAPI.Apply(prim).Bind(mat, UsdShade.Tokens.strongerThanDescendants)
+
+    pile = bin_pile.BinPile(stage, simulation_app, args, [normalize_asset_path(p) for p in CUSTOM_ASSET_PATHS],
+                            ASSET_CLASSES, sample_scale, bind_visual_material)
+    replicator_root = stage.GetPrimAtPath("/Replicator")
+    distractor_prims = [p for p in replicator_root.GetChildren() if p.GetName().startswith("Ref_Xform")] \
+        if replicator_root else []
+
+    # Captures are triggered manually (object_based_sdg.py pattern); per-pile randomizers run on a custom event.
+    rep.orchestrator.set_capture_on_play(False)
+    with rep.trigger.on_custom_event(event_name="randomize_bin_pile_scene"):
+        randomize_environment(textures)
+        # Bin look per pile: one of three material families (maintainer: bins of different colours and materials).
+        bin_plastic = rep.create.material_omnipbr(  # coloured plastic tote, matte to semi-gloss
+            diffuse=rep.distribution.uniform((0.02, 0.02, 0.02), (0.9, 0.9, 0.9)),
+            roughness=rep.distribution.uniform(0.3, 0.9),
+            metallic=0.0,
+        )
+        bin_metal = rep.create.material_omnipbr(  # stainless or painted steel bin: metallic, reflective
+            diffuse=rep.distribution.uniform((0.35, 0.35, 0.35), (0.9, 0.9, 0.9)),
+            roughness=rep.distribution.uniform(0.05, 0.45),
+            metallic=1.0,
+        )
+        bin_textured = rep.create.material_omnipbr(  # worn / printed / wooden-looking: the floor texture pool
+            diffuse_texture=rep.distribution.choice(textures),
+            roughness=rep.distribution.uniform(0.2, 0.9),
+            metallic=rep.distribution.choice([0.0, 0.0, 1.0]),
+        )
+        for look, mat in zip(bin_pile.BIN_LOOKS, (bin_plastic, bin_metal, bin_textured)):
+            with rep.get.prims(path_pattern=f"{bin_pile.BIN_VISUAL}/{look}$"):
+                rep.randomizer.materials(mat)
+
+    attach_writers(rep.create.render_product(bin_pile.CAMERA, (CONFIG["width"], CONFIG["height"])))
+    if distractor_prims:  # Replicator spawns them at the origin, inside the bin: move them out before physics starts
+        pile.place_distractors(distractor_prims, DIST_POS_MIN, DIST_POS_MAX, DIST_ROT_MIN, DIST_ROT_MAX)
+    bin_pile.start_physics(simulation_app)
+
+    num_frames = CONFIG["num_frames"]
+    num_piles = math.ceil(num_frames / args.pile_views)
+    frame = 0
+    for k in range(num_piles):
+        t0 = time.perf_counter()
+        if distractor_prims:
+            pile.place_distractors(distractor_prims, DIST_POS_MIN, DIST_POS_MAX, DIST_ROT_MIN, DIST_ROT_MAX)
+        pile.randomize_light()
+        pile.randomize_bin_look()
+        stats = pile.build()
+        t1 = time.perf_counter()
+        for v in range(min(args.pile_views, num_frames - frame)):
+            pile.random_view()
+            if v == 0:  # per-pile randomizers run inside the next step (object_based_sdg.py pattern)
+                rep.utils.send_og_event(event_name="randomize_bin_pile_scene")
+            rep.orchestrator.step(delta_time=0.0)
+            frame += 1
+        carb.log_warn(f"[SDG] Pile {k + 1}/{num_piles}: {stats}; render {time.perf_counter() - t1:.1f} s, "
+                      f"pile total {time.perf_counter() - t0:.1f} s, frames {frame}/{num_frames}")
+    rep.orchestrator.wait_until_complete()
+
+
 # ---------- main ----------
 
 def main():
@@ -1154,14 +1439,15 @@ def main():
         simulation_app.update()
 
     textures = full_textures_list()
-    rep_custom_group = add_custom_objects()
+    # Bin-pile mode creates its objects per pile (bin_pile.py) instead of one Replicator group.
+    rep_custom_group = None if args.bin_piles else add_custom_objects()
     rep_distractor_group = add_distractors(distractor_type=args.distractors)
 
     # Keep only the requested object semantics (all unique classes)
     update_semantics(stage=stage, keep_semantics=UNIQUE_CLASSES)
 
-    # Camera
-    cam = rep.create.camera(clipping_range=(0.1, 1_000_000))
+    # Camera (bin-pile mode uses its own USD camera above the bin)
+    cam = None if args.bin_piles else rep.create.camera(clipping_range=(0.1, 1_000_000))
 
     # ---- Import & create materials (once) ----
     material_prim_paths = []
@@ -1209,10 +1495,17 @@ def main():
         simulation_app.update()
 
     # assign one random material from the combined set to each instance (keeps constant during run)
-    if material_prim_paths:
-        assign_random_materials_to_targets(material_prim_paths)
+    if args.keep_asset_materials:
+        carb.log_info("[SDG] Keeping the assets' own materials (--keep_asset_materials).")
+    elif material_prim_paths:
+        if not args.bin_piles:  # pile objects get theirs when spawned
+            assign_random_materials_to_targets(material_prim_paths)
     else:
         carb.log_warn("[SDG] No materials were successfully created/imported; continuing without material binding.")
+
+    if args.bin_piles:
+        run_bin_piles(stage, textures, material_prim_paths)
+        return
 
     # ---- Replicator trigger ----
     # use max_execs (num_frames)
@@ -1248,59 +1541,10 @@ def main():
                     scale=_dist_scale,
                 )
 
-        # Lighting randomization
-        with rep.get.prims(path_pattern="RectLight"):
-            rep.modify.attribute("color", rep.distribution.uniform((0, 0, 0), (1, 1, 1)))
-            rep.modify.attribute("intensity", rep.distribution.normal(300_000.0, 700_000.0))
-            rep.modify.visibility(rep.distribution.choice([True, False, False, False, False, False, False]))
+        randomize_environment(textures)
 
-        # Floor & wall materials (OmniPBR)
-        random_mat_floor = rep.create.material_omnipbr(
-            diffuse_texture=rep.distribution.choice(textures),
-            roughness=rep.distribution.uniform(0, 1),
-            metallic=rep.distribution.choice([0, 1]),
-            emissive_texture=rep.distribution.choice(textures),
-            emissive_intensity=rep.distribution.uniform(0, 1000),
-        )
-        with rep.get.prims(path_pattern="SM_Floor"):
-            rep.randomizer.materials(random_mat_floor)
-
-        random_mat_wall = rep.create.material_omnipbr(
-            diffuse_texture=rep.distribution.choice(textures),
-            roughness=rep.distribution.uniform(0, 1),
-            metallic=rep.distribution.choice([0, 1]),
-            emissive_texture=rep.distribution.choice(textures),
-            emissive_intensity=rep.distribution.uniform(0, 1000),
-        )
-        with rep.get.prims(path_pattern="SM_Wall"):
-            rep.randomizer.materials(random_mat_wall)
-
-    # Writer (COCO for YOLOv8)
-    writer = rep.WriterRegistry.get("CocoWriter")
-    output_directory = args.data_dir
-    print("Outputting data to ", output_directory)
-
-    # COCO categories: build from unique classes with stable ids 1..N
-    coco_categories = {
-        cls: {"id": i + 1, "name": cls, "color": [255, 0, 0]}
-        for i, cls in enumerate(UNIQUE_CLASSES)
-    }
-
-    writer.initialize(
-        output_dir=output_directory,
-        categories=coco_categories,
-        # turn on what you need:
-        write_rgb=True,
-        write_bbox_2d_tight=True,
-        # optional toggles:
-        # write_bbox_2d_loose=False,
-        write_semantic=True,   # set True if you also want per-pixel semantic masks
-        write_instance=True,   # set True if you also want instance masks (for instance/seg models)
-    )
-
-    RESOLUTION = (CONFIG["width"], CONFIG["height"])
-    render_product = rep.create.render_product(cam, RESOLUTION)
-    writer.attach(render_product)
+    render_product = rep.create.render_product(cam, (CONFIG["width"], CONFIG["height"]))
+    attach_writers(render_product)
 
     # Run
     run_orchestrator()

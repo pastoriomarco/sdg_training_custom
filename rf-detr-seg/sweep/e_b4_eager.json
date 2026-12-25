@@ -1,0 +1,46 @@
+{
+ "config": {
+  "dataset": "/work/datasets/markers_crops720_v1",
+  "out": "/work/sweep/probes/e_b4_eager",
+  "json": "/work/sweep/probes/e_b4_eager.json",
+  "size": "medium",
+  "resolution": 720,
+  "batch": 4,
+  "grad_accum": 4,
+  "group_detr": 13,
+  "num_queries": null,
+  "workers": 8,
+  "multi_scale": "per-batch",
+  "warmup": 30,
+  "sync_steps": 0,
+  "unsync_steps": 200,
+  "prof_steps": 0,
+  "val_batches": 0.01,
+  "model_extra": "{}",
+  "train_extra": "{}"
+ },
+ "accumulate_grad_batches": 4,
+ "precision": "bf16-mixed",
+ "model_class": "LWDETR",
+ "unsync": {
+  "ms_step_compute": 1393.5327903195866,
+  "ms_data_wait": 92.00584975042148,
+  "steps": 200,
+  "it_per_s": 0.6731565056785555,
+  "img_per_s": 2.692626022714222,
+  "img_per_s_second_half": 2.689961054306569
+ },
+ "memory": {
+  "max_allocated_gb": 20.074223518371582,
+  "max_reserved_gb": 36.625,
+  "min_MemAvailable_gb": 60.115814208984375
+ },
+ "validation": {
+  "batches": 2,
+  "total_s_until_epoch_end_hook": 4.302876667003147,
+  "model_forward_s_sync": 0.45715296996058896,
+  "rest_s": 3.8457236970425583,
+  "note": "rest = postprocess + COCO accumulate/evaluate + Lightning; the COCOEvalCallback runs before this callback's epoch-end hook",
+  "total_s_incl_val_end": 4.306329803017434
+ }
+}

@@ -284,15 +284,17 @@ class TestTiles(unittest.TestCase):
         a = self._inst([(600, 300, 700, 400), (100, 100, 200, 200), (600, 500, 650, 550)], [3, 3, 2], [0.9, 0.9, 0.9])
         b = self._inst([(600, 300, 700, 400), (900, 100, 1000, 200), (600, 500, 650, 550), (600, 300, 700, 400)],
                        [4, 3, 2, 3], [0.8, 0.8, 0.8, 0.5])
-        # a0/b0 same mask, other class: both kept; a1/b1 disjoint: both kept; a2/b2 same class and mask: one;
-        # a0/b3 same class and mask: one. Same-tile pairs never suppress each other (a0 vs a-anything).
+        # a0/b0/b3 same mask, whatever the class: one; a1/b1 disjoint: both kept; a2/b2 same mask: one.
         m = d.merge_tiles([a, b], crops, (720, 1280))
-        self.assertEqual(len(m.scores), 5)
+        self.assertEqual(len(m.scores), 4)
         self.assertTrue(np.all(np.diff(m.scores) <= 0))  # sorted by score
         self.assertEqual(sorted(zip(m.extra["tile"].tolist(), m.class_ids.tolist())),
-                         [(0, 2), (0, 3), (0, 3), (1, 3), (1, 4)])
-        same_tile = self._inst([(600, 300, 700, 400), (600, 300, 700, 400)], [3, 3], [0.9, 0.8])
-        self.assertEqual(len(d.merge_tiles([same_tile, self._inst([], [], [])], crops, (720, 1280)).scores), 2)
+                         [(0, 2), (0, 3), (0, 3), (1, 3)])
+        # the same mask twice in one tile: one; two crossing parts: both kept
+        same_tile = self._inst([(100, 300, 300, 330), (100, 300, 300, 330), (185, 215, 215, 415)], [3, 4, 3],
+                               [0.9, 0.8, 0.7])
+        m = d.merge_tiles([same_tile, self._inst([], [], [])], crops, (720, 1280))
+        self.assertEqual(m.query_index.tolist(), [0, 2])
         self.assertEqual(len(d.merge_tiles([self._inst([], [], []), self._inst([], [], [])], crops,
                                            (720, 1280)).scores), 0)
 

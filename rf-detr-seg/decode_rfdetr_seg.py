@@ -359,13 +359,13 @@ def _rect_intersection(a, b):
 def merge_tiles(per_tile: list[Instances], crops: list[tuple[int, int, int, int]], image_hw: tuple[int, int],
                 iou_threshold: float = 0.5, edge_tol: float = 2.0, max_dets: int | None = None,
                 join_cut: bool = False) -> Instances:
-    """Merge the full-frame Instances of overlapping tiles into one set (greedy NMS per class, across tiles only).
+    """Merge the full-frame Instances of overlapping tiles into one set, each object once (greedy mask NMS).
 
     Candidates are visited with those whose box does NOT touch an inner side of their tile first (a part cut by the
     tile boundary is better seen by the other tile), then by descending score. A candidate is dropped when a kept
-    detection of the same class from ANOTHER tile overlaps it with mask IoU > iou_threshold, the IoU being taken over
-    the region both tiles see: a part cut by tile A's edge is only partly in A's mask, but inside the overlap it
-    matches tile B's whole mask. Detections of the same tile never suppress each other (as in the single-crop modes).
+    detection of ANY class and tile overlaps it with mask IoU > iou_threshold: one object is often reported under two
+    classes. Between tiles the IoU is taken over the region both see: a part cut by tile A's edge is only partly in
+    A's mask, but inside the overlap it matches tile B's whole mask. One tile works too (its own repeats).
     join_cut (opt-in, default off): when the dropped and the kept detection are BOTH cut by an inner tile side (a
     part longer than the overlap, cut in every tile), the kept one becomes the union of the two (mask OR, box union,
     higher score) instead of one piece.
@@ -397,8 +397,6 @@ def merge_tiles(per_tile: list[Instances], crops: list[tuple[int, int, int, int]
     for n in order:
         drop = False
         for k in kept:
-            if cls[k] != cls[n] or tile[k] == tile[n]:
-                continue
             r = shared[(int(tile[k]), int(tile[n]))]
             if r is None:
                 continue

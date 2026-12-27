@@ -120,9 +120,9 @@ of 2, else one run per tile.
 
 Tiles (`decode_rfdetr_seg.tile_rects`): side = image height, the fewest tiles whose neighbours overlap by at least
 10 % of the side, first and last on the image borders (1280×720: x0 = 0, 560; 1920×1080: x0 = 0, 840). Merge
-(`merge_tiles`): per class, greedy NMS across tiles only (detections of one tile never suppress each other, as in the
-single-crop modes); candidates whose box does not touch an inner tile side go first, then higher score; a candidate
-is dropped if a kept detection of another tile has mask IoU > `--tile-iou` (0.5) with it, the IoU being taken over
+(`merge_tiles`): greedy mask NMS over all detections, whatever their class or tile, so one object is reported once;
+candidates whose box does not touch an inner tile side go first, then higher score; a candidate
+is dropped if a kept detection has mask IoU > `--tile-iou` (0.5) with it, between tiles taken over
 the region both tiles see (inside the overlap a part cut by tile A's edge matches tile B's whole mask, while over the
 full frame it would not). `join_cut` (off by default): when both are cut by a tile side, keep their union.
 

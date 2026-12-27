@@ -1,0 +1,60 @@
+{
+ "name": "3.4_s_g13",
+ "args": {
+  "name": "3.4_s_g13",
+  "dataset": "/work/datasets/markers_crops720_v1",
+  "out": "/work/sweep/runs/3.4_s_g13",
+  "size": "small",
+  "resolution": 720,
+  "batch": 4,
+  "grad_accum": 4,
+  "lr": 0.0001,
+  "group_detr": 13,
+  "num_queries": null,
+  "workers": 8,
+  "multi_scale": "per-batch",
+  "budget_min": 0.0,
+  "epoch_images": 0,
+  "epochs": 2,
+  "extra": "{}",
+  "model_extra": "{}",
+  "pile_coco": "/data/markers_piles_v1/coco",
+  "pile_images": 100,
+  "skip_train": false
+ },
+ "curve": [
+  {
+   "train_min": 32.19926652228363,
+   "wall_min": 33.40103692778309,
+   "steps": 1624,
+   "images": 6496,
+   "val_s": 72.10620712599484,
+   "val/ema_mAP_50_95": 0.30805256962776184,
+   "val/ema_mAP_50": 0.4385373592376709,
+   "val/ema_mAP_75": 0.33004313707351685,
+   "val/ema_mAR": 0.3942108750343323,
+   "val/ema_segm_mAP_50_95": 0.31555479764938354,
+   "val/ema_segm_mAP_50": 0.45349904894828796,
+   "val/mAP_50_95": 0.30805256962776184,
+   "val/mAP_50": 0.4385373592376709,
+   "val/mAP_75": 0.33004313707351685,
+   "val/mAR": 0.3942108750343323,
+   "val/segm_mAP_50_95": 0.31555479764938354,
+   "val/segm_mAP_50": 0.45349904894828796,
+   "val/F1": 0.5492503046989441,
+   "val/precision": 0.5963062644004822,
+   "val/recall": 0.5144104957580566
+  }
+ ],
+ "train": {
+  "train_min": 32.19926777831667,
+  "val_min_total": 1.2017701187665808,
+  "microbatches": 1624,
+  "images": 6496,
+  "it_per_s": 0.8405988251973124,
+  "img_per_s": 3.3623953007892498,
+  "max_allocated_gb": 16.38519859313965,
+  "max_reserved_gb": 29.794921875,
+  "min_MemAvailable_gb": 63.30606460571289
+ }
+}

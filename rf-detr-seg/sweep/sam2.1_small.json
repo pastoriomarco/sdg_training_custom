@@ -1,0 +1,92 @@
+{
+ "model": "sam2.1 small AMG",
+ "args": {
+  "coco_dir": "/data/markers_piles_v1/coco",
+  "annotations": null,
+  "model": "small",
+  "ckpt_dir": "/work/sam2_ckpt",
+  "points_per_side": 32,
+  "points_per_batch": 128,
+  "pred_iou_thresh": 0.7,
+  "stability_score_thresh": 0.92,
+  "min_mask_region_area": 0,
+  "max_images": 100,
+  "max_dets": 100,
+  "deploy_threshold": 0.5,
+  "out": "/work/sweep/sam2/sam2.1_small.json"
+ },
+ "images": 100,
+ "class_agnostic": true,
+ "modes": {
+  "amg": {
+   "timing_ms": {
+    "inference": 2830.6117643625475
+   },
+   "masks_per_image": 75.87,
+   "segm": {
+    "stats": {
+     "AP": 0.20987135983034544,
+     "AP50": 0.344007758244352,
+     "AP75": 0.2014047355274338,
+     "AP_small": 0.00979693626338548,
+     "AP_medium": 0.25389840425197074,
+     "AP_large": 0.21308525828954886,
+     "AR1": 0.005363703159441588,
+     "AR10": 0.12009551800146952,
+     "AR100": 0.6534900808229243,
+     "AR_small": 0.32647058823529407,
+     "AR_medium": 0.6822194199243381,
+     "AR_large": 0.6316479400749064
+    },
+    "per_class": {
+     "object": {
+      "AP": 0.20987135983034544,
+      "AP50": 0.344007758244352,
+      "recall50": 0.8831741366642175
+     }
+    },
+    "recall50": 0.8831741366642175,
+    "at_deploy_threshold": {
+     "threshold": 0.5,
+     "recall": 0.8831741366642175,
+     "precision": 0.3168577830499539,
+     "tp": 2404,
+     "gt": 2722,
+     "detections": 7587
+    }
+   },
+   "bbox": {
+    "stats": {
+     "AP": 0.17520212863672516,
+     "AP50": 0.2706448667925824,
+     "AP75": 0.1798929506097194,
+     "AP_small": 0.010853013337027661,
+     "AP_medium": 0.32788287596093296,
+     "AP_large": 0.12291761535739418,
+     "AR1": 0.004739162380602499,
+     "AR10": 0.10819250551065393,
+     "AR100": 0.6063923585598825,
+     "AR_small": 0.24117647058823533,
+     "AR_medium": 0.623203026481715,
+     "AR_large": 0.6097378277153558
+    },
+    "per_class": {
+     "object": {
+      "AP": 0.17520212863672516,
+      "AP50": 0.2706448667925824,
+      "recall50": 0.7946362968405584
+     }
+    },
+    "recall50": 0.7946362968405584,
+    "at_deploy_threshold": {
+     "threshold": 0.5,
+     "recall": 0.7946362968405584,
+     "precision": 0.28509292210359827,
+     "tp": 2163,
+     "gt": 2722,
+     "detections": 7587
+    }
+   }
+  }
+ }
+}

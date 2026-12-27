@@ -1,0 +1,143 @@
+{
+  "file": "rfdetr-seg-medium.onnx",
+  "sha256": "a8d22a5dbb668b9dae62487620bfd0cc4762292fad88fe9b6207de5d99ca5d65",
+  "rfdetr_inference": {
+    "producer_version": "1.12.1",
+    "variant": "rfdetr-seg-medium",
+    "task": "segment",
+    "input_name": "input",
+    "input_shape": [
+      1,
+      3,
+      720,
+      720
+    ],
+    "input_layout": "NCHW",
+    "input_dtype": "float32",
+    "channel_order": "RGB",
+    "pixel_scale": 0.00392156862745098,
+    "means": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "stds": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "resize_interpolation": "bilinear",
+    "resize_antialias": false,
+    "outputs": {
+      "pred_boxes": "dets",
+      "pred_logits": "labels",
+      "pred_masks": "masks"
+    },
+    "class_names": [
+      "yellow_capped",
+      "yellow_uncapped",
+      "orange_capped",
+      "orange_uncapped",
+      "red_capped",
+      "red_uncapped",
+      "pink_capped",
+      "pink_uncapped",
+      "light_blue_capped",
+      "light_blue_uncapped",
+      "blue_capped",
+      "blue_uncapped",
+      "violet_capped",
+      "violet_uncapped",
+      "light_green_capped",
+      "light_green_uncapped",
+      "dark_green_capped",
+      "dark_green_uncapped",
+      "brown_capped",
+      "brown_uncapped",
+      "grey_capped",
+      "grey_uncapped",
+      "black_capped",
+      "black_uncapped",
+      "cap"
+    ]
+  },
+  "output_shapes": {
+    "dets": [
+      1,
+      200,
+      4
+    ],
+    "labels": [
+      1,
+      200,
+      26
+    ],
+    "masks": [
+      1,
+      200,
+      180,
+      180
+    ]
+  },
+  "fit": "tiles",
+  "frame_wh": [
+    1280,
+    720
+  ],
+  "tile_x": [
+    0,
+    560
+  ],
+  "score_threshold": 0.5,
+  "pose_meshes": {
+    "yellow_capped.obj": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22
+    ],
+    "yellow_uncapped.obj": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23
+    ],
+    "cap.obj": [
+      24
+    ]
+  },
+  "workpiece_model": {
+    "model_id": "markers_v1",
+    "model_revision": "1.0.0"
+  },
+  "license": "Unverified for reference weights. No redistribution grant included.",
+  "provenance": {
+    "recipe_commit": "e08afdd0e6497360f38cceab0b908263e60b1759",
+    "original_training_commit": null,
+    "dataset": "markers_crops720_v1",
+    "training_config_sha256": "8be6c75dfe64858abed0545951e769923ae13a909272c2f7747d99675fda090c",
+    "training": {
+      "epochs": 12,
+      "lr": 0.0001,
+      "batch_size": 4,
+      "grad_accum_steps": 4,
+      "num_workers": 8
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+ "training": [
+  {
+   "config": "RF-DETR-Seg Medium g13 q200 (baseline, earlier full run)",
+   "img_per_s": 2.5,
+   "train_min_per_epoch": 42,
+   "val_segm_by_min": {
+    "42": 0.401,
+    "84": 0.478,
+    "126": 0.514,
+    "168": 0.537,
+    "504": 0.6
+   },
+   "pile_stretch": 0.89,
+   "pile_tiles_join": 0.919,
+   "peak_gpu_gb": "18.6 alloc / 31 reserved",
+   "note": "profile 0.63 it/s; probe 2.69 img/s"
+  },
+  {
+   "config": "RF-DETR-Seg Medium g3 q200 (earlier stopped run + profile)",
+   "img_per_s": 4.5,
+   "train_min_per_epoch": 25,
+   "val_segm_by_min": {
+    "25": 0.327
+   },
+   "pile_stretch": null,
+   "pile_tiles_join": null,
+   "peak_gpu_gb": "10.5 / 13.2",
+   "note": "1.8x faster per image, worse per minute at epoch 1 (0.327@25 vs g13 ~0.3-0.4 interpolated)"
+  },
+  {
+   "config": "RF-DETR-Seg Medium g3 + mask_point_sample_ratio 48 + 12 workers",
+   "img_per_s": 4.8,
+   "train_min_per_epoch": null,
+   "val_segm_by_min": {},
+   "pile_stretch": null,
+   "pile_tiles_join": null,
+   "peak_gpu_gb": null,
+   "note": "stopped before epoch 1 val: ~1.2 vs 1.13 it/s, no worthwhile gain"
+  },
+  {
+   "config": "RF-DETR-Seg Small g13 q100 (rfdetr defaults)",
+   "img_per_s": 3.4,
+   "train_min_per_epoch": 32.2,
+   "val_segm_by_min": {
+    "32.2": 0.316
+   },
+   "pile_stretch": null,
+   "pile_tiles_join": null,
+   "peak_gpu_gb": null,
+   "note": "stopped: 100-query cap (crops up to 125 parts)"
+  },
+  {
+   "config": "RF-DETR-Seg Nano g13 q200 (100 pretrained query slots duplicated)",
+   "img_per_s": 3.1,
+   "train_min_per_epoch": 35,
+   "val_segm_by_min": {},
+   "pile_stretch": null,
+   "pile_tiles_join": null,
+   "peak_gpu_gb": null,
+   "note": "stopped at ~10 min: only 1.24x Medium"
+  },
+  {
+   "config": "RTMDet-Ins-s (mmdet 3.3.0, COCO-pretrained, bs16, AdamW 2.5e-4, 720 padded to 736)",
+   "img_per_s": 6.6,
+   "train_min_per_epoch": 16.3,
+   "val_segm_by_min": {
+    "15.9": 0.046,
+    "32.6": 0.155
+   },
+   "pile_stretch": null,
+   "pile_keep_ratio": 0.347,
+   "pile_tiles_join": 0.347,
+   "peak_gpu_gb": "~22 (mmengine log) / 79.7 reserved, MemAvailable down to 6.5 GB",
+   "note": "2.6x faster per image, far behind per minute; stretch mode segm 0.000 = my mask-mapping bug (bbox 0.296)"
+  }
+ ],
+ "speed_probes_medium_g13": [
+  {
+   "probe": "eager b4 x accum4 (baseline)",
+   "img_per_s": 2.69,
+   "peak_alloc_gb": 20.1
+  },
+  {
+   "probe": "eager b8 x accum2",
+   "img_per_s": 2.68,
+   "peak_alloc_gb": 37.9,
+   "note": "no change -> GPU-bound"
+  },
+  {
+   "probe": "compile=True",
+   "img_per_s": null,
+   "note": "Inductor CantSplit in dynamic backward after ~24 min compiling"
+  },
+  {
+   "probe": "compile=True + multi_scale off",
+   "img_per_s": null,
+   "note": "same CantSplit after ~23 min (seg forces dynamic=True)"
+  },
+  {
+   "probe": "cuda_graphs=True",
+   "img_per_s": null,
+   "note": "refused by rfdetr 1.12.1 for segmentation"
+  }
+ ],
+ "zero_shot_class_agnostic_piles100": [
+  {
+   "model": "SAM 2.1 hiera tiny AMG (32x32 points)",
+   "class_agnostic_segm_AP": 0.204,
+   "AP50": 0.331,
+   "ms_per_image": 2767
+  },
+  {
+   "model": "SAM 2.1 hiera small AMG",
+   "class_agnostic_segm_AP": 0.21,
+   "AP50": 0.344,
+   "ms_per_image": 2831
+  },
+  {
+   "model": "RF-DETR-Seg Medium g13 baseline, stretch",
+   "class_agnostic_segm_AP": 0.901,
+   "AP50": 0.986,
+   "ms_per_image": 60
+  },
+  {
+   "model": "RF-DETR-Seg Medium g13 baseline, tiles_join",
+   "class_agnostic_segm_AP": 0.934,
+   "AP50": 0.979,
+   "ms_per_image": 109
+  }
+ ]
+}

@@ -1,0 +1,327 @@
+{
+ "config": {
+  "dataset": "/work/datasets/markers_crops720_v1",
+  "out": "/work/sweep/profile/m_g13",
+  "json": "/work/sweep/profile/m_g13.json",
+  "size": "medium",
+  "resolution": 720,
+  "batch": 4,
+  "grad_accum": 4,
+  "group_detr": 13,
+  "num_queries": null,
+  "workers": 8,
+  "multi_scale": "per-batch",
+  "warmup": 12,
+  "sync_steps": 40,
+  "unsync_steps": 32,
+  "prof_steps": 8,
+  "val_batches": 1.0
+ },
+ "matcher_type": "HungarianMatcher",
+ "accumulate_grad_batches": 4,
+ "sync": {
+  "ms_per_microbatch": {
+   "data_wait": 7.79036420135526,
+   "backbone": 71.1193680515862,
+   "transformer": 36.87570780457463,
+   "seg_head": 71.1355969804572,
+   "fwd_other": 3.353323138435371,
+   "matcher": 0.03820362180704251,
+   "losses": 862.3058368000784,
+   "step_other": 25.64694800094003,
+   "backward": 538.4464609218412,
+   "opt_ema": 13.095935525780078,
+   "total": 1629.8077450468554
+  },
+  "raw_ms": {
+   "backbone": 71.1193680515862,
+   "transformer": 36.87570780457463,
+   "seg_head": 71.1355969804572,
+   "model_fwd": 182.4839959750534,
+   "matcher": 0.03820362180704251,
+   "criterion": 862.3440404218854,
+   "backward": 538.4464609218412,
+   "opt_ema": 13.095935525780078,
+   "step_total": 1622.0173808455002
+  }
+ },
+ "profiler": {
+  "wall_ms_per_step": 1396.1788278757012,
+  "gpu_kernel_ms_per_step": 2399.879046125,
+  "gpu_busy_fraction": 1.7188908742989875,
+  "kernel_launches_per_step": 8931.0,
+  "top_gpu": [
+   [
+    "Optimizer.step#AdamW.step",
+    320.3063658749999,
+    0
+   ],
+   [
+    "aten::copy_",
+    207.2552940000061,
+    2218
+   ],
+   [
+    "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::Tenso",
+    90.85934499999912,
+    73
+   ],
+   [
+    "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std:",
+    67.02042487499841,
+    968
+   ],
+   [
+    "aten::bmm",
+    62.50617700000044,
+    106
+   ],
+   [
+    "aten::add",
+    61.927397624995095,
+    451
+   ],
+   [
+    "aten::grid_sampler_2d",
+    56.04833349999786,
+    53
+   ],
+   [
+    "void at::native::(anonymous namespace)::grid_sampler_2d_kernel<float, int>(int, at::cuda::",
+    56.04833349999786,
+    53
+   ],
+   [
+    "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at",
+    55.53454425000555,
+    627
+   ],
+   [
+    "aten::add_",
+    55.303970999999436,
+    876
+   ],
+   [
+    "aten::cat",
+    49.07605574999712,
+    203
+   ],
+   [
+    "aten::grid_sampler_2d_backward",
+    48.70670187499985,
+    11
+   ],
+   [
+    "void at::native::(anonymous namespace)::grid_sampler_2d_backward_kernel<float, int>(int, a",
+    48.70670187499985,
+    11
+   ],
+   [
+    "aten::mul",
+    46.84319275000069,
+    916
+   ],
+   [
+    "aten::native_layer_norm_backward",
+    39.92107250000141,
+    69
+   ],
+   [
+    "aten::sum",
+    36.37298812500374,
+    341
+   ],
+   [
+    "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFu",
+    33.7461777499991,
+    30
+   ],
+   [
+    "aten::topk",
+    33.32108662499892,
+    8
+   ],
+   [
+    "aten::mm",
+    32.2110783750005,
+    332
+   ],
+   [
+    "void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonym",
+    29.452491624999197,
+    33
+   ],
+   [
+    "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16tofloat32_copy_kerne",
+    28.388161750004976,
+    516
+   ],
+   [
+    "aten::sub_",
+    27.804797749999395,
+    42
+   ],
+   [
+    "aten::_flash_attention_backward",
+    26.682282874999217,
+    17
+   ],
+   [
+    "Memset (Device)",
+    21.391813500007753,
+    641
+   ],
+   [
+    "aten::native_layer_norm",
+    21.08875262499953,
+    70
+   ]
+  ],
+  "top_cpu_self": [
+   [
+    "cudaStreamSynchronize",
+    646.6623198749986,
+    443
+   ],
+   [
+    "cudaLaunchKernel",
+    121.89226374999475,
+    8118
+   ],
+   [
+    "Optimizer.step#AdamW.step",
+    108.21204612501326,
+    0
+   ],
+   [
+    "Command Buffer Full",
+    66.04792087499855,
+    138
+   ],
+   [
+    "aten::index",
+    36.443493624993145,
+    277
+   ],
+   [
+    "cudaMemcpyAsync",
+    20.778659875004347,
+    750
+   ],
+   [
+    "aten::bmm",
+    16.706253749998368,
+    106
+   ],
+   [
+    "aten::copy_",
+    16.30320362498268,
+    2218
+   ],
+   [
+    "aten::mul",
+    15.20438087500602,
+    916
+   ],
+   [
+    "aten::empty_strided",
+    14.454826999984137,
+    1898
+   ],
+   [
+    "aten::empty",
+    12.275045499997349,
+    1796
+   ],
+   [
+    "cudaMemsetAsync",
+    10.185551874993138,
+    653
+   ],
+   [
+    "aten::mm",
+    10.184515500000964,
+    332
+   ],
+   [
+    "cuLaunchKernelEx",
+    9.561510624996794,
+    516
+   ],
+   [
+    "aten::sub",
+    7.650425124989101,
+    523
+   ],
+   [
+    "aten::sum",
+    7.434857124997779,
+    341
+   ],
+   [
+    "aten::add",
+    7.126736500002257,
+    451
+   ],
+   [
+    "aten::addmm",
+    7.099510874995963,
+    131
+   ],
+   [
+    "aten::_to_copy",
+    7.089629000027523,
+    1629
+   ],
+   [
+    "cudaLaunchKernelExC",
+    6.098263250000934,
+    165
+   ],
+   [
+    "aten::add_",
+    5.302771375013073,
+    876
+   ],
+   [
+    "aten::_index_put_impl_",
+    4.886499874995236,
+    120
+   ],
+   [
+    "autograd::engine::evaluate_function: IndexBackward0",
+    4.881882249999602,
+    30
+   ],
+   [
+    "aten::cat",
+    4.091463374997536,
+    203
+   ],
+   [
+    "aten::as_strided",
+    4.022105250022145,
+    5611
+   ]
+  ]
+ },
+ "unsync": {
+  "ms_step_compute": 1427.7248943180894,
+  "ms_data_wait": 89.1440764953586,
+  "it_per_s": 0.6592527233672215,
+  "img_per_s": 2.637010893468886
+ },
+ "memory": {
+  "max_allocated_gb": 19.40668296813965,
+  "max_reserved_gb": 31.1484375,
+  "min_MemAvailable_gb": 67.1147346496582
+ },
+ "validation": {
+  "batches": 202,
+  "total_s_until_epoch_end_hook": 91.84734126302646,
+  "model_forward_s_sync": 0.0,
+  "rest_s": 91.84734126302646,
+  "note": "rest = postprocess + COCO accumulate/evaluate + Lightning; the COCOEvalCallback runs before this callback's epoch-end hook",
+  "total_s_incl_val_end": 91.85029438399943
+ }
+}

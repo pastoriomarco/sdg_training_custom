@@ -2,6 +2,7 @@ RF-DETR-Seg
 ===========
 
 Training, export and decoding of RF-DETR-Seg (rfdetr 1.12.1) on the SDG marker datasets.
+See the [marker pile recipe](markers/README.md) for generation, training and evaluation.
 
 - `Dockerfile`: training image (NGC PyTorch + `rfdetr[train,onnx]`), tagged `mf-rfdetr-train:1.12.1` on Thor.
 - `prepare_rfdetr_dataset.py`, `train_rfdetr_seg.py`: dataset layout and training/export.

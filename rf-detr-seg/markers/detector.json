@@ -126,7 +126,7 @@
     "model_id": "markers_v1",
     "model_revision": "1.0.0"
   },
-  "license": "Unverified for reference weights. No redistribution grant included.",
+  "license": "Apache-2.0",
   "provenance": {
     "recipe_commit": "e08afdd0e6497360f38cceab0b908263e60b1759",
     "original_training_commit": null,

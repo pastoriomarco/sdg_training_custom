@@ -4,9 +4,11 @@ This recipe targets the ManyForge overhead bin camera. It trains instance masks 
 
 ## Use an existing export
 
-There is no public weight download here. If you already have the reference export, run the following from the repository root with MODEL_FILE set to its absolute path.
+The trained detector is on [Hugging Face](https://huggingface.co/pastoriomarco/rf-detr-seg-medium-markers), under Apache 2.0. To only use it, you don't need the rest of this recipe. Download and check it from the repository root:
 
 ```bash
+MODEL_FILE="$PWD/rfdetr-seg-medium.onnx"
+wget -O "$MODEL_FILE" https://huggingface.co/pastoriomarco/rf-detr-seg-medium-markers/resolve/main/rfdetr-seg-medium.onnx
 expected=$(python3 -c 'import json; print(json.load(open("rf-detr-seg/markers/detector.json"))["sha256"])')
 printf '%s  %s\n' "$expected" "${MODEL_FILE:?set MODEL_FILE}" | sha256sum -c -
 ```
